@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+/* Clean markdown styling for final Scout AI reports */
+.prose-scout h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-top: 1.25rem;
+  margin-bottom: 0.75rem;
+  color: #f8fafc;
+}
+
+.prose-scout h2 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+  color: #e2e8f0;
+  border-bottom: 1px solid #1e293b;
+  padding-bottom: 0.25rem;
+}
+
+.prose-scout h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-top: 1rem;
+  margin-bottom: 0.4rem;
+  color: #cbd5e1;
+}
+
+.prose-scout p {
+  margin-bottom: 0.75rem;
+  line-height: 1.65;
+  color: #cbd5e1;
+}
+
+.prose-scout ul,
+.prose-scout ol {
+  margin-left: 1.25rem;
+  margin-bottom: 0.75rem;
+  list-style-position: outside;
+}
+
+.prose-scout ul {
+  list-style-type: disc;
+}
+
+.prose-scout ol {
+  list-style-type: decimal;
+}
+
+.prose-scout li {
+  margin-bottom: 0.25rem;
+  color: #cbd5e1;
+}
+
+.prose-scout table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 0.875rem;
+}
+
+.prose-scout th,
+.prose-scout td {
+  border: 1px solid #334155;
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+
+.prose-scout th {
+  background-color: #0f172a;
+  color: #f8fafc;
+  font-weight: 600;
+}
+
+.prose-scout a {
+  color: #34d399;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.prose-scout code {
+  background-color: #1e293b;
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.25rem;
+  font-size: 0.85em;
+  color: #a7f3d0;
+}
