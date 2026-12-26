@@ -21,6 +21,7 @@ from scout_ai.core.llm import (
     get_llm,
     invoke_llm_with_retry,
     parse_json_model,
+    stream_llm_to_message,
     strip_reasoning_tags,
 )
 from scout_ai.core.logging import get_logger
@@ -30,22 +31,29 @@ logger = get_logger(__name__)
 
 
 def _format_sources_block(sources: list[dict[str, Any]]) -> str:
-    """Format verified URLs into a numbered reference block for prompts."""
+    """Format verified URLs into a compact numbered reference block for prompts."""
     if not sources:
         return "No external web/GitHub URLs were collected during this run."
     return "\n".join(
-        f"[{s['id']}] {s['title']} — {s['url']}\n    Snippet: {s.get('snippet', '')}" for s in sources
+        f"[{s['id']}] {s['title']} — {s['url']}\n    Snippet: {s.get('snippet', '')[:140]}"
+        for s in sources[:12]
     )
 
 
 def _format_findings_summary(state: AgentState) -> str:
-    """Collect concise text findings from recent agent/tool messages."""
+    """Collect concise step summaries and key tool outputs within a tight token budget."""
     chunks: list[str] = []
-    for msg in state.get("messages", [])[-14:]:
+    total_chars = 0
+    for msg in state.get("messages", [])[-10:]:
         role = getattr(msg, "type", "message")
-        content = str(getattr(msg, "content", ""))
-        if content:
-            chunks.append(f"[{role}] {content[:900]}")
+        content = str(getattr(msg, "content", "")).strip()
+        if not content:
+            continue
+        snippet = content[:600]
+        if total_chars + len(snippet) > 5500:
+            break
+        chunks.append(f"[{role}] {snippet}")
+        total_chars += len(snippet)
     return "\n\n".join(chunks)
 
 
@@ -61,10 +69,17 @@ async def verifier_node(state: AgentState) -> dict:
         f"Collected Findings:\n{findings_text}"
     )
 
-    response = await invoke_llm_with_retry(
-        llm,
-        [SystemMessage(content=VERIFIER_SYSTEM_PROMPT), HumanMessage(content=prompt)],
-    )
+    verifier_messages = [
+        SystemMessage(content=VERIFIER_SYSTEM_PROMPT),
+        HumanMessage(content=prompt),
+    ]
+    try:
+        response = await invoke_llm_with_retry(llm, verifier_messages)
+    except Exception as exc:
+        logger.warning("Reasoning verifier failed (%s); falling back to fast model.", exc)
+        response = await invoke_llm_with_retry(
+            get_llm(role="fast", temperature=0.1), verifier_messages
+        )
     token_usage = merge_token_usage(state.get("token_usage"), response)
 
     try:
@@ -123,10 +138,13 @@ async def synthesizer_node(state: AgentState) -> dict:
         f"Research & Tool Findings:\n{findings_text}"
     )
 
-    response = await invoke_llm_with_retry(
-        llm,
-        [SystemMessage(content=SYNTHESIZER_SYSTEM_PROMPT), HumanMessage(content=prompt)],
-    )
+    messages = [SystemMessage(content=SYNTHESIZER_SYSTEM_PROMPT), HumanMessage(content=prompt)]
+    try:
+        response = await stream_llm_to_message(llm, messages)
+    except Exception as exc:
+        logger.warning("Reasoning synthesizer failed (%s); falling back to fast model.", exc)
+        fallback_llm = get_llm(role="fast", temperature=0.2)
+        response = await stream_llm_to_message(fallback_llm, messages)
     token_usage = merge_token_usage(state.get("token_usage"), response)
     final_report = strip_reasoning_tags(str(response.content)).strip()
 

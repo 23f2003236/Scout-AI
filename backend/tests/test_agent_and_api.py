@@ -100,6 +100,7 @@ def test_langgraph_mocked_end_to_end_and_hitl(isolated_env, monkeypatch):
     monkeypatch.setattr("scout_ai.agent.planner.invoke_llm_with_retry", fake_invoke)
     monkeypatch.setattr("scout_ai.agent.executor.invoke_llm_with_retry", fake_invoke)
     monkeypatch.setattr("scout_ai.agent.verifier.invoke_llm_with_retry", fake_invoke)
+    monkeypatch.setattr("scout_ai.agent.verifier.stream_llm_to_message", fake_invoke)
 
     async def run_flow():
         saver = MemorySaver()

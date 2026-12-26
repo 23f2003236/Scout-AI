@@ -14,7 +14,7 @@ import json
 from typing import Any
 
 import httpx
-from duckduckgo_search import DDGS
+from ddgs import DDGS
 from langchain_core.tools import tool
 
 from scout_ai.core.config import get_settings

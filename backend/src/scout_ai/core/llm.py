@@ -52,15 +52,17 @@ def get_llm(role: ModelRole = "reasoning", temperature: float = 0.2) -> ChatOpen
         api_key=SecretStr(settings.nvidia_api_key),
         base_url=settings.nvidia_base_url,
         temperature=temperature,
-        timeout=60,
+        timeout=45,
         max_retries=0,  # We handle retries explicitly with tenacity below for visibility
     )
 
 
 @retry(
-    retry=retry_if_exception_type((RateLimitError, APIConnectionError, APITimeoutError)),
-    stop=stop_after_attempt(3),
-    wait=wait_exponential(multiplier=1.5, min=2, max=12),
+    retry=retry_if_exception_type(
+        (RateLimitError, APIConnectionError, APITimeoutError, TimeoutError)
+    ),
+    stop=stop_after_attempt(2),
+    wait=wait_exponential(multiplier=1.5, min=2, max=8),
     before_sleep=before_sleep_log(logger, 30),  # 30 == logging.WARNING
     reraise=True,
 )
@@ -75,6 +77,42 @@ async def invoke_llm_with_retry(
     if not isinstance(response, AIMessage):
         return AIMessage(content=str(response))
     return response
+
+
+async def stream_llm_to_message(llm: ChatOpenAI, messages: list[BaseMessage]) -> AIMessage:
+    """Stream tokens over SSE/chunked HTTP so long reports never hit ReadTimeout."""
+    chunks: list[str] = []
+    usage_meta: dict[str, Any] = {}
+    async for chunk in llm.astream(messages):
+        if getattr(chunk, "content", None):
+            chunks.append(str(chunk.content))
+        if getattr(chunk, "usage_metadata", None):
+            usage_meta = dict(chunk.usage_metadata)
+    return AIMessage(content="".join(chunks), usage_metadata=usage_meta or None)
+
+
+async def invoke_with_model_fallback(
+    messages: list[BaseMessage],
+    primary_role: ModelRole = "reasoning",
+    fallback_role: ModelRole = "fast",
+    temperature: float = 0.2,
+    tools: list[Any] | None = None,
+) -> AIMessage:
+    """Try primary model first; gracefully fall back to secondary model on timeout/rate limit."""
+    primary_llm = get_llm(role=primary_role, temperature=temperature)
+    try:
+        return await invoke_llm_with_retry(primary_llm, messages, tools=tools)
+    except Exception as exc:
+        if primary_role == fallback_role:
+            raise
+        logger.warning(
+            "Primary model (%s) failed (%s); falling back to %s model.",
+            primary_role,
+            exc,
+            fallback_role,
+        )
+        fallback_llm = get_llm(role=fallback_role, temperature=temperature)
+        return await invoke_llm_with_retry(fallback_llm, messages, tools=tools)
 
 
 def strip_reasoning_tags(text: str) -> str:
