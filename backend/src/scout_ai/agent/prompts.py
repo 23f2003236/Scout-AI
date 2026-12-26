@@ -45,10 +45,10 @@ Overall user task: {task}
 
 Guidelines:
 1. Call the most appropriate tool(s) to gather real, verifiable evidence for this step.
-2. Prefer `web_fetch` on high-signal URLs returned by `web_search` when detailed facts, limits, or pricing are needed.
+2. Prefer `web_fetch` on high-signal URLs returned by `web_search` when detailed facts are needed.
 3. Never invent URLs, numbers, or repository metrics — rely strictly on tool outputs.
 4. If a tool fails (e.g., HTTP 403 or timeout), try an alternative source or rephrased query.
-5. Once you have sufficient evidence for THIS step (and no further tool call is needed for this step), respond with a brief, factual summary of what you found.
+5. Once you have sufficient evidence for THIS step, respond with a brief factual summary.
 """
 
 VERIFIER_SYSTEM_PROMPT = """You are Scout AI's Fact-Checking Verifier.
@@ -73,7 +73,8 @@ Write a clear, well-structured, comprehensive final Markdown report answering th
 
 Strict Citation Rules:
 - Only cite URLs that appear in the Verified Sources list provided below.
-- Use inline markdown citation links or numbered references like [1], [2] matching the Verified Sources list, and include a `## Sources` section at the end.
+- Use inline markdown citation links or numbered references like [1], [2] matching Verified Sources,
+  and include a `## Sources` section at the end.
 - Do NOT fabricate numbers, plans, or URLs. If something could not be verified, state that honestly.
 - Include clear comparison tables when comparing multiple options or platforms.
 """

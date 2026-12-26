@@ -101,7 +101,10 @@ async def web_fetch(url: str) -> str:
                     {
                         "ok": False,
                         "url": str(response.url),
-                        "error": f"Unsupported content type '{content_type}'. Only text/HTML pages are supported.",
+                        "error": (
+                            f"Unsupported content type '{content_type}'. "
+                            "Only text/HTML pages are supported."
+                        ),
                     }
                 )
 

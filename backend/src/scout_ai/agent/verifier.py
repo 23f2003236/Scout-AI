@@ -34,8 +34,7 @@ def _format_sources_block(sources: list[dict[str, Any]]) -> str:
     if not sources:
         return "No external web/GitHub URLs were collected during this run."
     return "\n".join(
-        f"[{s['id']}] {s['title']} — {s['url']}\n    Snippet: {s.get('snippet', '')}"
-        for s in sources
+        f"[{s['id']}] {s['title']} — {s['url']}\n    Snippet: {s.get('snippet', '')}" for s in sources
     )
 
 

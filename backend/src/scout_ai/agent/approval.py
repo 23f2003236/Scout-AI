@@ -42,9 +42,7 @@ async def human_approval_node(state: AgentState) -> dict:
     if approved:
         tools = get_agent_tools(state["run_id"])
         tool_map = {t.name: t for t in tools}
-        output_text, trace, _failed = await run_tool_with_recovery(
-            tool_map, tool_name, args, step_idx
-        )
+        output_text, trace, _failed = await run_tool_with_recovery(tool_map, tool_name, args, step_idx)
         traces.append(trace)
         if tool_name == "generate_file":
             files = extract_generated_file(output_text, files)

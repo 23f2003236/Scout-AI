@@ -171,9 +171,7 @@ async def get_eval_summary() -> dict[str, Any]:
     passed_count = sum(1 for r in records if r.passed)
     avg_tool_acc = round(sum(r.tool_accuracy for r in records) / total, 3) if total else 0.0
     avg_latency = int(sum(r.latency_ms for r in records) / total) if total else 0
-    citation_rate = (
-        round(sum(1 for r in records if r.citation_valid) / total, 3) if total else 0.0
-    )
+    citation_rate = round(sum(1 for r in records if r.citation_valid) / total, 3) if total else 0.0
 
     return {
         "summary": {

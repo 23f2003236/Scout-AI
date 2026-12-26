@@ -101,7 +101,9 @@ def extract_sources_from_output(
     return sources
 
 
-def extract_generated_file(raw_output: str, existing_files: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def extract_generated_file(
+    raw_output: str, existing_files: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
     """Record generated report files from `generate_file` tool responses."""
     files = list(existing_files)
     try:

@@ -16,7 +16,7 @@ from langchain_core.tools import tool
 
 @tool
 def get_current_datetime(timezone: str = "UTC", add_days: int = 0) -> str:
-    """Get the current date and time in an IANA timezone (e.g. 'UTC', 'Asia/Kolkata', 'America/New_York').
+    """Get the current date and time in an IANA timezone (e.g. 'UTC', 'Asia/Kolkata').
 
     Optionally add or subtract `add_days` to calculate deadlines or past windows.
     """

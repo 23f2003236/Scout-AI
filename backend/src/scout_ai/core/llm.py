@@ -44,9 +44,7 @@ def get_llm(role: ModelRole = "reasoning", temperature: float = 0.2) -> ChatOpen
     """
     settings = get_settings()
     if not settings.nvidia_api_key:
-        raise RuntimeError(
-            "NVIDIA_API_KEY is missing. Copy `.env.example` to `.env` and add your key."
-        )
+        raise RuntimeError("NVIDIA_API_KEY is missing. Copy `.env.example` to `.env` and add your key.")
 
     model_name = settings.reasoning_model if role == "reasoning" else settings.fast_model
     return ChatOpenAI(

@@ -92,16 +92,28 @@ def write_report_file(
         pdf.ln(2)
         pdf.set_font("Helvetica", size=10)
         for line in _ascii_safe_text(content).splitlines():
+            pdf.set_x(pdf.l_margin)
             if line.startswith("# "):
                 pdf.set_font("Helvetica", "B", 13)
-                pdf.multi_cell(0, 7, line[2:].strip())
+                pdf.multi_cell(
+                    pdf.epw, 7, line[2:].strip(), new_x="LMARGIN", new_y="NEXT", wrapmode="CHAR"
+                )
                 pdf.set_font("Helvetica", size=10)
             elif line.startswith("## "):
                 pdf.set_font("Helvetica", "B", 11)
-                pdf.multi_cell(0, 6, line[3:].strip())
+                pdf.multi_cell(
+                    pdf.epw, 6, line[3:].strip(), new_x="LMARGIN", new_y="NEXT", wrapmode="CHAR"
+                )
                 pdf.set_font("Helvetica", size=10)
             else:
-                pdf.multi_cell(0, 5.5, line if line.strip() else " ")
+                pdf.multi_cell(
+                    pdf.epw,
+                    5.5,
+                    line if line.strip() else " ",
+                    new_x="LMARGIN",
+                    new_y="NEXT",
+                    wrapmode="CHAR",
+                )
         pdf.output(str(target_path))
 
     return target_path
